@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conference Ticket Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* Form Styles */
+        .form-section {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .form-section h2 {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .ticket-type-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .ticket-option {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .ticket-option input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .ticket-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .ticket-option input:checked + .ticket-card {
+            border-color: #2a5298;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.3);
+        }
+
+        .ticket-card .price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .ticket-card .type-name {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.8;
+        }
+
+        .color-picker {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.active {
+            border-color: #333;
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #333;
+        }
+
+        .color-option[data-color="blue"] { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .color-option[data-color="green"] { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .color-option[data-color="orange"] { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .color-option[data-color="dark"] { background: linear-gradient(135deg, #434343 0%, #000000 100%); }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        /* Ticket Preview Styles */
+        .preview-section {
+            position: sticky;
+            top: 20px;
+        }
+
+        .preview-section h2 {
+            color: white;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ticket-container {
+            perspective: 1000px;
+        }
+
+        .ticket {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            transform-style: preserve-3d;
+            transition: transform 0.6s ease;
+        }
+
+        .ticket:hover {
+            transform: rotateY(5deg) rotateX(5deg);
+        }
+
+        .ticket-header {
+            padding: 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ticket-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .ticket-header.blue { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .ticket-header.green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .ticket-header.orange { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .ticket-header.dark { background: linear-gradient(135deg, #434343 0%, #000000 100%); }
+
+        .conf-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .conf-date {
+            opacity: 0.9;
+            font-size: 0.95rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .ticket-body {
+            padding: 30px;
+            position: relative;
+        }
+
+        .ticket-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: -70px auto 20px;
+            border: 4px solid white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 2;
+        }
+
+        .attendee-name {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .attendee-role {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+        .ticket-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .detail-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+
+        .ticket-footer {
+            border-top: 2px dashed #e0e0e0;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fafafa;
+        }
+
+        .barcode {
+            height: 50px;
+            background: repeating-linear-gradient(
+                90deg,
+                #333 0px,
+                #333 2px,
+                transparent 2px,
+                transparent 4px,
+                #333 4px,
+                #333 6px,
+                transparent 6px,
+                transparent 10px
+            );
+            width: 150px;
+            position: relative;
+        }
+
+        .barcode::after {
+            content: attr(data-code);
+            position: absolute;
+            bottom: -18px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            color: #666;
+            font-family: monospace;
+        }
+
+        .ticket-number {
+            text-align: right;
+        }
+
+        .ticket-number .label {
+            font-size: 0.75rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        .ticket-number .number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            font-family: monospace;
+        }
+
+        .notches {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #1e3c72;
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .notch-left { left: -15px; }
+        .notch-right { right: -15px; }
+
+        /* Generated Tickets Gallery */
+        .gallery {
+            margin-top: 50px;
+        }
+
+        .gallery h2 {
+            color: white;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+        }
+
+        .tickets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .gallery-ticket {
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-ticket:hover {
+            transform: scale(0.95);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            padding: 60px 20px;
+            grid-column: 1 / -1;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Success Animation */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .success-content {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: #38ef7d;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 2.5rem;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s ease-out forwards;
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            .preview-section {
+                position: relative;
+                top: 0;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .ticket-type-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background: white; }
+            .form-section, .preview-section h2, .gallery, header { display: none; }
+            .ticket { box-shadow: none; page-break-inside: avoid; }
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .download-btn:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎟️ Conference Ticket Generator</h1>
+            <p>Create professional, customizable tickets for your events</p>
+        </header>
+
+        <div class="main-grid">
+            <!-- Form Section -->
+            <div class="form-section">
+                <h2>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                    Ticket Details
+                </h2>
+                
+                <form id="ticketForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" required placeholder="John">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" required placeholder="Doe">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" required placeholder="john@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="company">Company / Organization</label>
+                        <input type="text" id="company" placeholder="Acme Inc.">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="jobTitle">Job Title</label>
+                        <input type="text" id="jobTitle" placeholder="Software Engineer">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ticket Type</label>
+                        <div class="ticket-type-options">
+                            <label class="ticket-option">
+                                <input type="radio" name="ticketType" value="standard" checked>
+                                <div class="ticket-card">
+                                    <div class="type-name">Standard</div>
+                                    <div class="price">$99</div>
+                                </div>
+                            </label>
+                            <label class="ticket-option">
+                                <input type="radio" name="ticketType" value="vip">
+                                <div class="ticket-card">
+                                    <div class="type-name">VIP</div>
+                                    <div class="price">$249</div>
+                                </div>
+                            </label>
+                            <label class="ticket-option">
+                                <input type="radio" name="ticketType" value="speaker">
+                                <div class="ticket-card">
+                                    <div class="type-name">Speaker</div>
+                                    <div class="price">Free</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="conferenceName">Conference Name</label>
+                            <input type="text" id="conferenceName" required placeholder="Tech Summit 2026">
+                        </div>
+                        <div class="form-group">
+                            <label for="conferenceDate">Date</label>
+                            <input type="date" id="conferenceDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location / Venue</label>
+                        <input type="text" id="location" placeholder="Convention Center, New York">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ticket Theme</label>
+                        <div class="color-picker">
+                            <div class="color-option active" data-color="blue" title="Blue Theme"></div>
+                            <div class="color-option" data-color="green" title="Green Theme"></div>
+                            <div class="color-option" data-color="orange" title="Orange Theme"></div>
+                            <div class="color-option" data-color="dark" title="Dark Theme"></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Generate Ticket
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="fillDemoData()">
+                        Fill Demo Data
+                    </button>
+                </form>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="preview-section">
+                <h2>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    Live Preview
+                </h2>
+                
+                <div class="ticket-container">
+                    <div class="ticket" id="ticketPreview">
+                        <div class="ticket-header blue" id="previewHeader">
+                            <div class="conf-name" id="previewConfName">Tech Summit 2025</div>
+                            <div class="conf-date" id="previewConfDate">October 15, 2025</div>
+                        </div>
+                        
+                        <div class="ticket-body">
+                            <div class="ticket-avatar" id="previewAvatar">JD</div>
+                            <div class="attendee-name" id="previewName">John Doe</div>
+                            <div class="attendee-role" id="previewRole">Software Engineer at Acme Inc.</div>
+                            
+                            <div class="ticket-details">
+                                <div class="detail-item">
+                                    <div class="detail-label">Ticket Type</div>
+                                    <div class="detail-value" id="previewType">STANDARD</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Location</div>
+                                    <div class="detail-value" id="previewLocation">Convention Center</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Check-in</div>
+                                    <div class="detail-value">08:00 AM</div>
+                                </div>
+                                <div class="detail-item">
+                                    <div class="detail-label">Seat</div>
+                                    <div class="detail-value" id="previewSeat">A-101</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="ticket-footer">
+                            <div class="barcode" id="previewBarcode" data-code="TKT-784921"></div>
+                            <div class="ticket-number">
+                                <div class="label">Ticket No.</div>
+                                <div class="number" id="previewTicketNo">#784921</div>
+                            </div>
+                            <div class="notches notch-left"></div>
+                            <div class="notches notch-right"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="download-btn" onclick="printTicket()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Print / Save PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Generated Tickets Gallery -->
+        <div class="gallery" id="gallerySection" style="display: none;">
+            <h2>Generated Tickets</h2>
+            <div class="tickets-grid" id="ticketsGrid">
+                <!-- Tickets will be added here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <div class="success-content">
+            <div class="success-icon">✓</div>
+            <h2>Ticket Generated!</h2>
+            <p style="color: #666; margin-top: 10px;">Your conference ticket has been created successfully.</p>
+            <button class="btn btn-primary" onclick="closeSuccess()" style="margin-top: 20px; width: auto; padding: 12px 30px;">
+                Awesome!
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let currentTheme = 'blue';
+        let generatedTickets = [];
+        let ticketCounter = 784920;
+
+        // DOM Elements
+        const form = document.getElementById('ticketForm');
+        const previewHeader = document.getElementById('previewHeader');
+        const colorOptions = document.querySelectorAll('.color-option');
+
+        // Live Preview Updates
+        const inputs = {
+            firstName: document.getElementById('firstName'),
+            lastName: document.getElementById('lastName'),
+            email: document.getElementById('email'),
+            company: document.getElementById('company'),
+            jobTitle: document.getElementById('jobTitle'),
+            conferenceName: document.getElementById('conferenceName'),
+            conferenceDate: document.getElementById('conferenceDate'),
+            location: document.getElementById('location')
+        };
+
+        const previews = {
+            name: document.getElementById('previewName'),
+            avatar: document.getElementById('previewAvatar'),
+            role: document.getElementById('previewRole'),
+            confName: document.getElementById('previewConfName'),
+            confDate: document.getElementById('previewConfDate'),
+            location: document.getElementById('previewLocation'),
+            type: document.getElementById('previewType'),
+            seat: document.getElementById('previewSeat'),
+            ticketNo: document.getElementById('previewTicketNo'),
+            barcode: document.getElementById('previewBarcode')
+        };
+
+        // Update preview on input
+        Object.keys(inputs).forEach(key => {
+            inputs[key].addEventListener('input', updatePreview);
+        });
+
+        // Ticket type change
+        document.querySelectorAll('input[name="ticketType"]').forEach(radio => {
+            radio.addEventListener('change', updatePreview);
+        });
+
+        // Color picker
+        colorOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                colorOptions.forEach(o => o.classList.remove('active'));
+                option.classList.add('active');
+                currentTheme = option.dataset.color;
+                updatePreview();
+            });
+        });
+
+        function updatePreview() {
+            const firstName = inputs.firstName.value || 'John';
+            const lastName = inputs.lastName.value || 'Doe';
+            const company = inputs.company.value || 'Acme Inc.';
+            const jobTitle = inputs.jobTitle.value || 'Software Engineer';
+            const confName = inputs.conferenceName.value || 'Tech Summit 2025';
+            const location = inputs.location.value || 'Convention Center';
+            
+            // Update text
+            previews.name.textContent = `${firstName} ${lastName}`;
+            previews.avatar.textContent = `${firstName[0] || 'J'}${lastName[0] || 'D'}`.toUpperCase();
+            previews.role.textContent = jobTitle ? `${jobTitle} at ${company}` : company;
+            previews.confName.textContent = confName;
+            previews.location.textContent = location;
+            
+            // Update date
+            if (inputs.conferenceDate.value) {
+                const date = new Date(inputs.conferenceDate.value);
+                previews.confDate.textContent = date.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+            } else {
+                previews.confDate.textContent = 'October 15, 2025';
+            }
+
+            // Update ticket type
+            const selectedType = document.querySelector('input[name="ticketType"]:checked').value;
+            previews.type.textContent = selectedType.toUpperCase();
+
+            // Update theme
+            previewHeader.className = `ticket-header ${currentTheme}`;
+            
+            // Generate random seat based on ticket type
+            const seatPrefix = selectedType === 'vip' ? 'VIP' : (selectedType === 'speaker' ? 'SPK' : 'A');
+            const seatNum = Math.floor(Math.random() * 900) + 100;
+            previews.seat.textContent = `${seatPrefix}-${seatNum}`;
+
+            // Update ticket number
+            previews.ticketNo.textContent = `#${ticketCounter + 1}`;
+            previews.barcode.setAttribute('data-code', `TKT-${ticketCounter + 1}`);
+        }
+
+        function generateTicketNumber() {
+            ticketCounter++;
+            return ticketCounter;
+        }
+
+        function generateSeat(type) {
+            const prefix = type === 'vip' ? 'VIP' : (type === 'speaker' ? 'SPK' : 'A');
+            return `${prefix}-${Math.floor(Math.random() * 900) + 100}`;
+        }
+
+        // Form submission
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                firstName: inputs.firstName.value,
+                lastName: inputs.lastName.value,
+                email: inputs.email.value,
+                company: inputs.company.value || 'N/A',
+                jobTitle: inputs.jobTitle.value || 'Attendee',
+                ticketType: document.querySelector('input[name="ticketType"]:checked').value,
+                conferenceName: inputs.conferenceName.value,
+                conferenceDate: inputs.conferenceDate.value,
+                location: inputs.location.value || 'TBA',
+                theme: currentTheme,
+                ticketNumber: generateTicketNumber(),
+                seat: generateSeat(document.querySelector('input[name="ticketType"]:checked').value),
+                generatedAt: new Date().toISOString()
+            };
+
+            // Add to gallery
+            generatedTickets.push(formData);
+            addTicketToGallery(formData);
+            
+            // Show success
+            showSuccess();
+            createConfetti();
+            
+            // Reset form
+            form.reset();
+            updatePreview();
+        });
+
+        function addTicketToGallery(data) {
+            const gallery = document.getElementById('gallerySection');
+            const grid = document.getElementById('ticketsGrid');
+            
+            gallery.style.display = 'block';
+            
+            const ticketHTML = createTicketHTML(data);
+            const wrapper = document.createElement('div');
+            wrapper.className = 'gallery-ticket';
+            wrapper.innerHTML = ticketHTML;
+            
+            grid.insertBefore(wrapper, grid.firstChild);
+        }
+
+        function createTicketHTML(data) {
+            const date = new Date(data.conferenceDate);
+            const dateStr = date.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+
+            const gradients = {
+                blue: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                green: 'linear-gradient(135deg, #11998e 0%, #38ef7d 100%)',
+                orange: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                dark: 'linear-gradient(135deg, #434343 0%, #000000 100%)'
+            };
+
+            return `
+                <div class="ticket">
+                    <div class="ticket-header ${data.theme}">
+                        <div class="conf-name">${data.conferenceName}</div>
+                        <div class="conf-date">${dateStr}</div>
+                    </div>
+                    
+                    <div class="ticket-body">
+                        <div class="ticket-avatar" style="background: ${gradients[data.theme]}">
+                            ${data.firstName[0]}${data.lastName[0]}
+                        </div>
+                        <div class="attendee-name">${data.firstName} ${data.lastName}</div>
+                        <div class="attendee-role">${data.jobTitle} at ${data.company}</div>
+                        
+                        <div class="ticket-details">
+                            <div class="detail-item">
+                                <div class="detail-label">Ticket Type</div>
+                                <div class="detail-value">${data.ticketType.toUpperCase()}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Location</div>
+                                <div class="detail-value">${data.location}</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Check-in</div>
+                                <div class="detail-value">08:00 AM</div>
+                            </div>
+                            <div class="detail-item">
+                                <div class="detail-label">Seat</div>
+                                <div class="detail-value">${data.seat}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="ticket-footer">
+                        <div class="barcode" data-code="TKT-${data.ticketNumber}"></div>
+                        <div class="ticket-number">
+                            <div class="label">Ticket No.</div>
+                            <div class="number">#${data.ticketNumber}</div>
+                        </div>
+                        <div class="notches notch-left"></div>
+                        <div class="notches notch-right"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showSuccess() {
+            document.getElementById('successOverlay').style.display = 'flex';
+        }
+
+        function closeSuccess() {
+            document.getElementById('successOverlay').style.display = 'none';
+        }
+
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#11998e', '#38ef7d', '#f093fb', '#f5576c'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        function fillDemoData() {
+            inputs.firstName.value = 'Sarah';
+            inputs.lastName.value = 'Chen';
+            inputs.email.value = 'sarah.chen@techcorp.com';
+            inputs.company.value = 'TechCorp International';
+            inputs.jobTitle.value = 'Senior Product Manager';
+            inputs.conferenceName.value = 'Global Dev Summit 2026';
+            inputs.conferenceDate.value = '2026-06-15';
+            inputs.location.value = 'Moscone Center, San Francisco';
+            
+            // Select VIP
+            document.querySelector('input[value="vip"]').checked = true;
+            
+            updatePreview();
+        }
+
+        function printTicket() {
+            window.print();
+        }
+
+        // Initialize
+        updatePreview();
+    </script>
+</body>
+</html>
